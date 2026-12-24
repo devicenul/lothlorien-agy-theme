@@ -3,24 +3,24 @@
   "label": "Lothl\u00f3rien",
   "mode": "light",
   "seeds": {
-    "background": "#f8f5ec",
-    "foreground": "#21241c",
-    "primary": "#8a6312",
-    "primaryForeground": "#fdfbf5",
-    "codeForeground": "#734e0c",
-    "sidebar": "#f0ece0",
-    "card": "#f3efe4",
-    "homeGlow": "#d9b44a26",
-    "border": "#3f42321f",
-    "cardBorder": "#3f423229",
-    "link": "#1b5e85",
-    "success": "#2f6b47",
-    "warning": "#915b08",
-    "error": "#b0352c",
-    "sidebarStrong": "#e6e0d0",
-    "cardStrong": "#ebe5d6",
-    "borderStrong": "#31362645",
-    "cardBorderStrong": "#31362654"
+    "background": "#efeae0",
+    "foreground": "#1e2119",
+    "primary": "#7c580e",
+    "primaryForeground": "#faf7f0",
+    "codeForeground": "#664508",
+    "sidebar": "#e6e0d3",
+    "card": "#eae4d8",
+    "homeGlow": "#c7a23c26",
+    "border": "#383b2c24",
+    "cardBorder": "#383b2c2e",
+    "link": "#175478",
+    "success": "#28603f",
+    "warning": "#825105",
+    "error": "#a12f27",
+    "sidebarStrong": "#dcd5c5",
+    "cardStrong": "#e1dacb",
+    "borderStrong": "#2b2f214a",
+    "cardBorderStrong": "#2b2f2159"
   },
   "syntax": {
     "comment": "#666b5b",
@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/lothlorien-light-chat.svg",
       "rendering": "auto",
-      "opacity": 0.42
+      "opacity": 0.34
     }
   }
 }

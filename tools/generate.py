@@ -30,24 +30,24 @@ THEME_LIGHT = {
     "label": "Lothlórien",
     "mode": "light",
     "seeds": {
-        "background": "#f8f5ec",
-        "foreground": "#21241c",
-        "primary": "#8a6312",
-        "primaryForeground": "#fdfbf5",
-        "codeForeground": "#734e0c",
-        "sidebar": "#f0ece0",
-        "card": "#f3efe4",
-        "homeGlow": "#d9b44a26",
-        "border": "#3f42321f",
-        "cardBorder": "#3f423229",
-        "link": "#1b5e85",
-        "success": "#2f6b47",
-        "warning": "#915b08",
-        "error": "#b0352c",
-        "sidebarStrong": "#e6e0d0",
-        "cardStrong": "#ebe5d6",
-        "borderStrong": "#31362645",
-        "cardBorderStrong": "#31362654",
+        "background": "#efeae0",
+        "foreground": "#1e2119",
+        "primary": "#7c580e",
+        "primaryForeground": "#faf7f0",
+        "codeForeground": "#664508",
+        "sidebar": "#e6e0d3",
+        "card": "#eae4d8",
+        "homeGlow": "#c7a23c26",
+        "border": "#383b2c24",
+        "cardBorder": "#383b2c2e",
+        "link": "#175478",
+        "success": "#28603f",
+        "warning": "#825105",
+        "error": "#a12f27",
+        "sidebarStrong": "#dcd5c5",
+        "cardStrong": "#e1dacb",
+        "borderStrong": "#2b2f214a",
+        "cardBorderStrong": "#2b2f2159",
     },
     "syntax": {
         "comment": "#666b5b",
@@ -78,7 +78,7 @@ THEME_LIGHT = {
         "chat": {
             "src": "assets/lothlorien-light-chat.svg",
             "rendering": "auto",
-            "opacity": 0.42,
+            "opacity": 0.34,
         },
     },
 }
@@ -293,7 +293,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     lanterns_xml = build_star_lanterns() if is_dark else ""
     motes_xml = build_light_motes(is_dark)
 
-    base_bg = "#0b111c" if is_dark else "#f8f5ec"
+    base_bg = "#0b111c" if is_dark else "#efeae0"
     img_filter = ' filter="url(#nightGrade)"' if is_dark else ' filter="url(#dayRichness)"'
 
     if surface == "home":
@@ -342,9 +342,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     <filter id="dayRichness" color-interpolation-filters="sRGB">
       <feColorMatrix type="saturate" values="1.12" result="sat"/>
       <feComponentTransfer in="sat">
-        <feFuncR type="linear" slope="1.04" intercept="-0.02"/>
-        <feFuncG type="linear" slope="1.04" intercept="-0.02"/>
-        <feFuncB type="linear" slope="1.03" intercept="-0.01"/>
+        <feFuncR type="linear" slope="0.92" intercept="-0.01"/>
+        <feFuncG type="linear" slope="0.92" intercept="-0.01"/>
+        <feFuncB type="linear" slope="0.91" intercept="-0.01"/>
       </feComponentTransfer>
     </filter>
     <!-- Cinematic Fellowship nocturnal Caras Galadhon color grade (midnight blue-indigo & silver moonlight) -->
