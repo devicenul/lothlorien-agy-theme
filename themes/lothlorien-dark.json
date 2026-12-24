@@ -1,0 +1,57 @@
+{
+  "id": "lothlorien-dark",
+  "label": "Lothl\u00f3rien",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0b111c",
+    "foreground": "#e5ebf5",
+    "primary": "#ebd07a",
+    "primaryForeground": "#141106",
+    "codeForeground": "#f2da8d",
+    "sidebar": "#0f1726",
+    "card": "#141e30",
+    "homeGlow": "#8ec5f028",
+    "border": "#a4bce01f",
+    "cardBorder": "#a4bce029",
+    "link": "#84c8eb",
+    "success": "#78d1a0",
+    "warning": "#f2c65e",
+    "error": "#f07875",
+    "sidebarStrong": "#080d16",
+    "cardStrong": "#1a263d",
+    "borderStrong": "#b4ccf045",
+    "cardBorderStrong": "#c2d8fa54"
+  },
+  "syntax": {
+    "comment": "#7e90ad",
+    "punctuation": "#99aac4",
+    "property": "#84c8eb",
+    "deleted": "#f07875",
+    "inserted": "#78d1a0",
+    "tag": "#ebd07a",
+    "constant": "#f2c65e",
+    "number": "#f2b26b",
+    "string": "#8fd6ad",
+    "attrName": "#f0d88b",
+    "builtin": "#78d1de",
+    "operator": "#d6b078",
+    "variable": "#e5ebf5",
+    "attrValue": "#8fd6ad",
+    "keyword": "#c7a8f2",
+    "function": "#f0be6e",
+    "className": "#f2da8d",
+    "regex": "#e691ad"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/lothlorien-dark-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/lothlorien-dark-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.74
+    }
+  }
+}

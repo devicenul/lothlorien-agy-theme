@@ -1,0 +1,57 @@
+{
+  "id": "lothlorien-light",
+  "label": "Lothl\u00f3rien",
+  "mode": "light",
+  "seeds": {
+    "background": "#f8f5ec",
+    "foreground": "#21241c",
+    "primary": "#8a6312",
+    "primaryForeground": "#fdfbf5",
+    "codeForeground": "#734e0c",
+    "sidebar": "#f0ece0",
+    "card": "#f3efe4",
+    "homeGlow": "#d9b44a26",
+    "border": "#3f42321f",
+    "cardBorder": "#3f423229",
+    "link": "#1b5e85",
+    "success": "#2f6b47",
+    "warning": "#915b08",
+    "error": "#b0352c",
+    "sidebarStrong": "#e6e0d0",
+    "cardStrong": "#ebe5d6",
+    "borderStrong": "#31362645",
+    "cardBorderStrong": "#31362654"
+  },
+  "syntax": {
+    "comment": "#666b5b",
+    "punctuation": "#5c6152",
+    "property": "#1b5e85",
+    "deleted": "#b0352c",
+    "inserted": "#2f6b47",
+    "tag": "#8a6312",
+    "constant": "#8c540a",
+    "number": "#915b08",
+    "string": "#2d6b45",
+    "attrName": "#734e0c",
+    "builtin": "#1a6673",
+    "operator": "#755228",
+    "variable": "#21241c",
+    "attrValue": "#2d6b45",
+    "keyword": "#6e4085",
+    "function": "#1b5e85",
+    "className": "#734e0c",
+    "regex": "#9e3658"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/lothlorien-light-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/lothlorien-light-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.42
+    }
+  }
+}
