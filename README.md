@@ -2,6 +2,12 @@
 
 A paired **Light & Dark** Antigravity UI theme set in the Golden Wood of Lothlórien — sunlit silver-barked *mallorn* trees and honey-gold leaves by day, midnight blue-indigo boughs lit by ethereal elven star-lanterns and the Mirror of Galadriel by night.
 
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| ![Lothlórien — Light](docs/preview-light.jpg) | ![Lothlórien — Dark](docs/preview-dark.jpg) |
+
+*Static previews — inside Antigravity, golden mallorn leaves drift through slanted sunbeams by day, and after dusk star-lanterns twinkle across the high flets while the Mirror of Galadriel shimmers in the glade below.*
+
 ## What's Inside
 
 - **Light Mode (`lothlorien-light`)** — Sunlit parchment-gold (`#f8f5ec`), deep woodland ink (`#21241c`), burnished mallorn-gold primary (`#8a6312`), silver-sage accents (`#2f6b47`), and clear stream-blue links (`#1b5e85`).
@@ -17,7 +23,7 @@ All color pairs pass WCAG 2.1 contrast checks automatically, all four SVGs stay 
 
 ### Option 1: From a Release Zip (Easiest)
 
-1. Download `lothlorien-theme.zip` from the [Releases](https://github.com/devicenul/lothlorien-agy-theme/releases) page.
+1. Download `lothlorien-theme.zip` from the [Releases](https://github.com/devicenul/lothlorien-agy-theme/releases) page — or install all nine realms at once with the [Middle-earth Theme Bundle (`devicenul/lotr-agy-theme`)](https://github.com/devicenul/lotr-agy-theme).
 2. Unzip it into your Antigravity plugins folder so you end up with:
    ```text
    ~/.gemini/config/plugins/lothlorien/
