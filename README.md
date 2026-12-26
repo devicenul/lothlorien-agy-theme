@@ -10,7 +10,7 @@ A paired **Light & Dark** Antigravity UI theme set in the Golden Wood of Lothló
 
 ## What's Inside
 
-- **Light Mode (`lothlorien-light`)** — Sunlit parchment-gold (`#f8f5ec`), deep woodland ink (`#21241c`), burnished mallorn-gold primary (`#8a6312`), silver-sage accents (`#2f6b47`), and clear stream-blue links (`#1b5e85`).
+- **Light Mode (`lothlorien-light`)** — Sunlit parchment-gold (`#efeae0`), deep woodland ink (`#1e2119`), burnished mallorn-gold primary (`#7c580e`), silver-sage accents (`#28603f`), and clear stream-blue links (`#175478`).
   - Dappled golden sunbeams slanting down through the *mallorn* canopy.
   - Slow-falling golden *mallorn* leaves drifting gently through the forest mist.
 - **Dark Mode (`lothlorien-dark`)** — Iconic *Fellowship* midnight blue-indigo (`#0b111c`), starlight-silver text (`#e5ebf5`), pale elven-gold primary (`#ebd07a`), ethereal cyan-blue links (`#84c8eb`), and silver-sage success accents (`#78d1a0`).

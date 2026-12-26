@@ -50,14 +50,14 @@ THEME_LIGHT = {
         "cardBorderStrong": "#2b2f2159",
     },
     "syntax": {
-        "comment": "#666b5b",
+        "comment": "#5a5f50",
         "punctuation": "#5c6152",
         "property": "#1b5e85",
-        "deleted": "#b0352c",
+        "deleted": "#a12f27",
         "inserted": "#2f6b47",
-        "tag": "#8a6312",
-        "constant": "#8c540a",
-        "number": "#915b08",
+        "tag": "#7c580e",
+        "constant": "#7d4a08",
+        "number": "#7e4e06",
         "string": "#2d6b45",
         "attrName": "#734e0c",
         "builtin": "#1a6673",
@@ -136,7 +136,7 @@ THEME_DARK = {
         "chat": {
             "src": "assets/lothlorien-dark-chat.svg",
             "rendering": "auto",
-            "opacity": 0.74,
+            "opacity": 0.58,
         },
     },
 }
@@ -164,53 +164,78 @@ def check_wcag(theme: dict) -> bool:
     checks = [
         ("foreground / background", seeds["foreground"], seeds["background"], 4.5),
         ("foreground / card", seeds["foreground"], seeds["card"], 4.5),
+        ("foreground / cardStrong", seeds["foreground"], seeds["cardStrong"], 4.5),
         ("primaryForeground / primary", seeds["primaryForeground"], seeds["primary"], 4.5),
-        ("codeForeground / background", seeds["codeForeground"], seeds["background"], 3.0),
-        ("codeForeground / card", seeds["codeForeground"], seeds["card"], 3.0),
-        ("link / background", seeds["link"], seeds["background"], 3.0),
-        ("link / card", seeds["link"], seeds["card"], 3.0),
-        ("success / background", seeds["success"], seeds["background"], 3.0),
-        ("success / card", seeds["success"], seeds["card"], 3.0),
-        ("warning / background", seeds["warning"], seeds["background"], 3.0),
-        ("warning / card", seeds["warning"], seeds["card"], 3.0),
-        ("error / background", seeds["error"], seeds["background"], 3.0),
-        ("error / card", seeds["error"], seeds["card"], 3.0),
-        ("syntax.comment / background", syntax["comment"], seeds["background"], 3.0),
-        ("syntax.comment / card", syntax["comment"], seeds["card"], 3.0),
+        ("codeForeground / background", seeds["codeForeground"], seeds["background"], 4.5),
+        ("codeForeground / card", seeds["codeForeground"], seeds["card"], 4.5),
+        ("codeForeground / cardStrong", seeds["codeForeground"], seeds["cardStrong"], 4.5),
+        ("link / background", seeds["link"], seeds["background"], 4.5),
+        ("link / card", seeds["link"], seeds["card"], 4.5),
+        ("link / cardStrong", seeds["link"], seeds["cardStrong"], 4.5),
+        ("success / background", seeds["success"], seeds["background"], 4.5),
+        ("success / card", seeds["success"], seeds["card"], 4.5),
+        ("success / cardStrong", seeds["success"], seeds["cardStrong"], 4.5),
+        ("warning / background", seeds["warning"], seeds["background"], 4.5),
+        ("warning / card", seeds["warning"], seeds["card"], 4.5),
+        ("warning / cardStrong", seeds["warning"], seeds["cardStrong"], 4.5),
+        ("error / background", seeds["error"], seeds["background"], 4.5),
+        ("error / card", seeds["error"], seeds["card"], 4.5),
+        ("error / cardStrong", seeds["error"], seeds["cardStrong"], 4.5),
     ]
+    for tok, color in syntax.items():
+        for surface_key in ("background", "card", "cardStrong"):
+            checks.append((f"syntax.{tok} / {surface_key}", color, seeds[surface_key], 4.5))
+
     print(f"WCAG 2.1 Contrast Check ({theme['id']}):")
     ok = True
+    min_ratio = 99.0
+    min_pair = ""
     for name, fg, bg, req in checks:
         ratio = contrast_ratio(fg, bg)
-        status = "PASS" if ratio >= req else "LOW"
-        if status == "LOW":
+        if ratio < min_ratio:
+            min_ratio = ratio
+            min_pair = f"{name} ({fg} on {bg})"
+        if ratio < req:
             ok = False
-        print(f"  {status:4s}  {ratio:5.2f}:1 (req >= {req:.1f}:1)  {name} ({fg} on {bg})")
+            print(f"  LOW   {ratio:5.2f}:1 (req >= {req:.1f}:1)  {name} ({fg} on {bg})")
+    if ok:
+        print(f"  PASS  All {len(checks)} pairs >= 4.5:1 (min {min_ratio:.2f}:1 on {min_pair})")
     return ok
 
 
-def build_mallorn_leaves(is_dark: bool) -> str:
-    """Slow-falling golden mallorn leaves drifting lazily through the forest."""
+def build_mallorn_leaves(is_dark: bool, is_home: bool) -> str:
+    """Slow-falling golden mallorn leaves with varied sizes, 3 drift curves, and 3D scaleY tumble."""
     colors = ["#b8d4f0", "#d9c88c", "#a4c4e8"] if is_dark else ["#f0c44d", "#e3a634", "#f5d76e"]
-    op = "0.52" if is_dark else "0.88"
-    leaves = [
-        (180, 75, 19.5, -2.2, "leaf-a"),
-        (365, 110, 24.0, -11.4, "leaf-b"),
-        (540, 80, 21.3, -15.8, "leaf-a"),
-        (725, 125, 25.7, -6.2, "leaf-b"),
-        (915, 90, 20.1, -13.1, "leaf-a"),
-        (1095, 115, 23.4, -4.5, "leaf-b"),
-        (290, 280, 22.0, -17.3, "leaf-b"),
-        (660, 250, 18.8, -8.7, "leaf-a"),
-        (980, 290, 24.6, -1.9, "leaf-b"),
-    ]
+    op = ("0.52" if is_dark else "0.88") if is_home else ("0.36" if is_dark else "0.62")
+    # (x, y, rx, dur, delay, cls)
+    if is_home:
+        leaves = [
+            (180, 75, 3.8, 19.3, -2.7, "leaf-a"),
+            (365, 110, 2.7, 23.9, -11.4, "leaf-b"),
+            (540, 80, 4.1, 21.1, -15.8, "leaf-c"),
+            (725, 125, 2.5, 26.3, -6.2, "leaf-b"),
+            (915, 90, 3.4, 20.7, -13.1, "leaf-a"),
+            (1095, 115, 4.2, 24.7, -4.5, "leaf-c"),
+            (290, 280, 2.9, 22.9, -17.3, "leaf-c"),
+            (660, 250, 3.6, 18.7, -8.7, "leaf-a"),
+            (980, 290, 2.4, 25.1, -1.9, "leaf-b"),
+        ]
+    else:
+        # Calm chat profile: 4 outer-edge leaves framing the conversation
+        leaves = [
+            (145, 85, 3.4, 21.1, -4.3, "leaf-a"),
+            (230, 240, 2.6, 25.7, -14.8, "leaf-c"),
+            (1105, 95, 3.8, 23.3, -9.1, "leaf-b"),
+            (1185, 230, 2.8, 27.1, -18.4, "leaf-c"),
+        ]
     out = []
-    for idx, (x, y, dur, delay, cls) in enumerate(leaves):
+    for idx, (x, y, rx, dur, delay, cls) in enumerate(leaves):
         c = colors[idx % len(colors)]
+        ry = round(rx * 0.44, 2)
         out.append(
             f'<g transform="translate({x},{y})" opacity="{op}">'
             f'<g class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
-            f'<ellipse cx="0" cy="0" rx="3.4" ry="1.5" fill="{c}" transform="rotate(-22)"/>'
+            f'<ellipse cx="0" cy="0" rx="{rx:.1f}" ry="{ry:.2f}" fill="{c}" transform="rotate(-22)"/>'
             f"</g></g>"
         )
     return "\n      ".join(out)
@@ -257,95 +282,111 @@ def build_star_lanterns() -> str:
         (874, 78, 2.4, 13, 4.5, -1.6, "star-a", "lanternGold"),
         (1178, 86, 2.6, 14, 7.5, -5.2, "star-b", "lanternSilver"),
     ]
-    out = []
+    halos = []
+    cores = []
     for cx, cy, rc, rh, dur, delay, cls, hid in lanterns:
         core = "#f0f7ff" if hid == "lanternSilver" else "#fff5cc"
-        out.append(
-            f'<g class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
-            f'<circle cx="{cx}" cy="{cy}" r="{rh}" fill="url(#{hid})" filter="url(#blurGlow)"/>'
-            f'<circle cx="{cx}" cy="{cy}" r="{rc:.1f}" fill="{core}" filter="url(#blurTight)"/>'
-            f"</g>"
+        halos.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{rh}" fill="url(#{hid})" class="{cls}" '
+            f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
         )
-    return "\n      ".join(out)
+        cores.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{rc:.1f}" fill="{core}" class="{cls}" '
+            f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        )
+    halos_xml = "\n        ".join(halos)
+    cores_xml = "\n        ".join(cores)
+    return (
+        f'<g id="lantern-halos">\n        {halos_xml}\n      </g>\n'
+        f'      <g id="lantern-cores" filter="url(#blurTight)">\n        {cores_xml}\n      </g>'
+    )
 
 
-def build_light_motes(is_dark: bool) -> str:
-    """Gentle drifting elven forest light motes hovering in the glade."""
+def build_light_motes(is_dark: bool, is_home: bool) -> str:
+    """Gentle drifting elven forest light motes fading cleanly to 0 at 0%/100% across 3 upward drift curves."""
     col = "#c8e6ff" if is_dark else "#fff2b8"
-    motes = [
-        (460, 480, 1.5, 14.0, -2.0), (540, 520, 1.2, 17.5, -6.4),
-        (690, 460, 1.4, 15.8, -10.2), (820, 510, 1.6, 13.2, -4.1),
-        (875, 540, 1.3, 16.4, -8.8), (960, 475, 1.4, 18.2, -12.5),
-        (620, 585, 1.2, 15.0, -3.3), (785, 430, 1.3, 19.0, -7.6),
-    ]
+    if is_home:
+        motes = [
+            (460, 480, 1.5, 13.7, -2.3, "mote-a"),
+            (540, 520, 1.2, 17.9, -6.4, "mote-b"),
+            (690, 460, 1.4, 15.1, -10.2, "mote-c"),
+            (820, 510, 1.6, 14.9, -4.1, "mote-a"),
+            (875, 540, 1.3, 16.3, -8.8, "mote-b"),
+            (960, 475, 1.4, 18.7, -12.5, "mote-c"),
+            (620, 585, 1.2, 19.3, -3.3, "mote-a"),
+            (785, 430, 1.3, 21.1, -7.6, "mote-b"),
+        ]
+    else:
+        motes = [
+            (260, 490, 1.3, 16.3, -3.7, "mote-a"),
+            (420, 560, 1.2, 19.7, -11.2, "mote-b"),
+            (945, 535, 1.3, 17.9, -6.8, "mote-c"),
+            (1080, 470, 1.2, 21.1, -14.1, "mote-a"),
+        ]
     return "\n      ".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="{col}" class="mote-float" '
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="{col}" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        for x, y, r, dur, delay in motes
+        for x, y, r, dur, delay, cls in motes
     )
 
 
 def render_svg(b64_img: str, variant: str, surface: str) -> str:
     is_dark = variant == "dark"
-    y_shift = -46 if surface == "home" else 0
+    is_home = surface == "home"
+    y_shift = -46 if is_home else 0
 
-    leaves_xml = build_mallorn_leaves(is_dark)
-    lanterns_xml = build_star_lanterns() if is_dark else ""
-    motes_xml = build_light_motes(is_dark)
+    leaves_xml = build_mallorn_leaves(is_dark, is_home)
+    motes_xml = build_light_motes(is_dark, is_home)
+    motes_op = "1" if is_home else "0.58"
+    beam_op = "1" if is_home else "0.62"
 
     base_bg = "#0b111c" if is_dark else "#efeae0"
     img_filter = ' filter="url(#nightGrade)"' if is_dark else ' filter="url(#dayRichness)"'
 
-    if surface == "home":
+    if is_home:
         extra_fade = '<rect x="0" y="545" width="1344" height="211" fill="url(#homeBottomFade)"/>'
+        surface_grad = f"""    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="{base_bg}" stop-opacity="0"/>
+      <stop offset="48%" stop-color="{base_bg}" stop-opacity="0.72"/>
+      <stop offset="84%" stop-color="{base_bg}" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="{base_bg}" stop-opacity="1"/>
+    </linearGradient>"""
     else:
         extra_fade = '<rect x="0" y="0" width="1344" height="756" fill="url(#chatVignette)"/>'
+        surface_grad = f"""    <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
+      <stop offset="0%" stop-color="{base_bg}" stop-opacity="{0.22 if is_dark else 0.05}"/>
+      <stop offset="72%" stop-color="{base_bg}" stop-opacity="{0.34 if is_dark else 0.12}"/>
+      <stop offset="100%" stop-color="{base_bg}" stop-opacity="{0.60 if is_dark else 0.24}"/>
+    </radialGradient>"""
 
     if is_dark:
-        mode_fx = f"""
-    <!-- 2. Ethereal Silver-Blue Moonbeams through the Mallorn Canopy -->
-    <g id="night-beams" style="mix-blend-mode:screen" filter="url(#blurSoft)">
-      <polygon points="820,0 1040,0 740,560 540,560" fill="url(#moonBeamGrad)" class="beam-sway"/>
-      <polygon points="560,0 740,0 480,540 320,540" fill="url(#moonBeamGrad)" class="beam-sway" style="animation-delay:-10s" opacity="0.7"/>
-    </g>
+        lanterns_xml = build_star_lanterns()
+        lantern_op = "1" if is_home else "0.62"
+        mirror_op = "1" if is_home else "0.64"
+        ripple_xml = (
+            """      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#d8f2ff" stroke-width="0.95" class="mirror-ripple" style="animation-duration:8.9s;animation-delay:-2.1s"/>
+      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#b0dcfa" stroke-width="0.8" class="mirror-ripple" style="animation-duration:11.3s;animation-delay:-6.7s"/>"""
+            if is_home
+            else ""
+        )
+        ripple_css = (
+            """    @keyframes mirrorRipple {
+      0% { transform: scale(0.45); opacity: 0; }
+      22% { opacity: 0.42; }
+      78% { opacity: 0.14; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .mirror-ripple { transform-box: fill-box; transform-origin: center; animation: mirrorRipple 8.9s ease-out infinite; }"""
+            if is_home
+            else ""
+        )
+        ripple_reduced = ".mirror-ripple { opacity: 0.22; transform: scale(0.85); }" if is_home else ""
 
-    <!-- 3. The Mirror of Galadriel (ethereal shimmering water surface at 842, 580) -->
-    <g id="galadriel-mirror" style="mix-blend-mode:screen">
-      <ellipse cx="842" cy="580" rx="92" ry="12" fill="url(#mirrorGlow)" class="mirror-pulse" filter="url(#blurGlow)"/>
-      <ellipse cx="842" cy="580" rx="58" ry="6" fill="#d8f0ff" opacity="0.62" class="mirror-pulse" filter="url(#blurTight)"/>
-      <ellipse cx="842" cy="566" rx="76" ry="28" fill="url(#mirrorMist)" class="mirror-pulse" style="animation-delay:-3.5s" filter="url(#blurSoft)"/>
-    </g>
-
-    <!-- 4. Asynchronously Twinkling Elven Star-Lanterns in the Boughs & Flets -->
-    <g id="star-lanterns" style="mix-blend-mode:screen">
-      {lanterns_xml}
-    </g>"""
-    else:
-        mode_fx = """
-    <!-- 2. Dappled Golden Morning Sunbeams slanting through the Mallorn Canopy -->
-    <g id="day-beams" style="mix-blend-mode:screen" filter="url(#blurSoft)">
-      <polygon points="940,0 1160,0 820,560 620,560" fill="url(#sunBeamGrad)" class="beam-sway"/>
-      <polygon points="620,0 820,0 540,540 360,540" fill="url(#sunBeamGrad)" class="beam-sway" style="animation-delay:-11s" opacity="0.72"/>
-    </g>"""
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <filter id="blurSoft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="16"/>
-    </filter>
-    <filter id="blurGlow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="5.5"/>
+        defs_mode = """    <filter id="blurBeam" x="-15%" y="-10%" width="130%" height="120%">
+      <feGaussianBlur stdDeviation="6"/>
     </filter>
     <filter id="blurTight" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="1.4"/>
-    </filter>
-    <filter id="dayRichness" color-interpolation-filters="sRGB">
-      <feColorMatrix type="saturate" values="1.12" result="sat"/>
-      <feComponentTransfer in="sat">
-        <feFuncR type="linear" slope="0.92" intercept="-0.01"/>
-        <feFuncG type="linear" slope="0.92" intercept="-0.01"/>
-        <feFuncB type="linear" slope="0.91" intercept="-0.01"/>
-      </feComponentTransfer>
     </filter>
     <!-- Cinematic Fellowship nocturnal Caras Galadhon color grade (midnight blue-indigo & silver moonlight) -->
     <filter id="nightGrade" color-interpolation-filters="sRGB">
@@ -356,81 +397,36 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
                 0    0    0    1  0"/>
     </filter>
 
-    <!-- Light Beams -->
-    <linearGradient id="sunBeamGrad" x1="50%" y1="0%" x2="25%" y2="100%">
-      <stop offset="0%" stop-color="#fff2c2" stop-opacity="0.28"/>
-      <stop offset="55%" stop-color="#ffd97d" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#ffd97d" stop-opacity="0"/>
-    </linearGradient>
+    <!-- Moonbeams, Elven Star-Lanterns & Galadriel's Mirror -->
     <linearGradient id="moonBeamGrad" x1="50%" y1="0%" x2="25%" y2="100%">
-      <stop offset="0%" stop-color="#c8e4ff" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#84b4e8" stop-opacity="0.08"/>
+      <stop offset="0%" stop-color="#c8e4ff" stop-opacity="0.20"/>
+      <stop offset="52%" stop-color="#84b4e8" stop-opacity="0.07"/>
       <stop offset="100%" stop-color="#5882b8" stop-opacity="0"/>
     </linearGradient>
-
-    <!-- Elven Star-Lanterns & Galadriel's Mirror -->
     <radialGradient id="lanternSilver" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#eef7ff" stop-opacity="0.92"/>
-      <stop offset="42%" stop-color="#9ad0ff" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#eef7ff" stop-opacity="0.88"/>
+      <stop offset="40%" stop-color="#9ad0ff" stop-opacity="0.40"/>
       <stop offset="100%" stop-color="#4e88cc" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="lanternGold" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.90"/>
-      <stop offset="42%" stop-color="#f0c464" stop-opacity="0.42"/>
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.86"/>
+      <stop offset="40%" stop-color="#f0c464" stop-opacity="0.38"/>
       <stop offset="100%" stop-color="#b87e1c" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="mirrorGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#e0f4ff" stop-opacity="0.88"/>
-      <stop offset="48%" stop-color="#7ec4f2" stop-opacity="0.42"/>
+      <stop offset="0%" stop-color="#e0f4ff" stop-opacity="0.86"/>
+      <stop offset="46%" stop-color="#7ec4f2" stop-opacity="0.38"/>
       <stop offset="100%" stop-color="#3c78b8" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="mirrorMist" cx="50%" cy="60%" r="50%">
-      <stop offset="0%" stop-color="#b8e2ff" stop-opacity="0.32"/>
-      <stop offset="65%" stop-color="#6ca8de" stop-opacity="0.10"/>
+      <stop offset="0%" stop-color="#b8e2ff" stop-opacity="0.30"/>
+      <stop offset="62%" stop-color="#6ca8de" stop-opacity="0.09"/>
       <stop offset="100%" stop-color="#386498" stop-opacity="0"/>
-    </radialGradient>
+    </radialGradient>"""
 
-    <!-- Surface Fades -->
-    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{base_bg}" stop-opacity="0"/>
-      <stop offset="48%" stop-color="{base_bg}" stop-opacity="0.72"/>
-      <stop offset="84%" stop-color="{base_bg}" stop-opacity="0.98"/>
-      <stop offset="100%" stop-color="{base_bg}" stop-opacity="1"/>
-    </linearGradient>
-    <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
-      <stop offset="0%" stop-color="{base_bg}" stop-opacity="{0.14 if is_dark else 0.04}"/>
-      <stop offset="72%" stop-color="{base_bg}" stop-opacity="{0.26 if is_dark else 0.10}"/>
-      <stop offset="100%" stop-color="{base_bg}" stop-opacity="{0.56 if is_dark else 0.22}"/>
-    </radialGradient>
-  </defs>
-
-  <style>
-    @keyframes beamSway {{
-      0%, 100% {{ opacity: 0.52; transform: translateX(0px); }}
-      50% {{ opacity: 0.92; transform: translateX(14px); }}
-    }}
-    @keyframes leafDriftA {{
-      0% {{ transform: translate(0px, 0px) rotate(0deg); opacity: 0; }}
-      12% {{ opacity: 0.92; }}
-      50% {{ transform: translate(52px, 165px) rotate(140deg); opacity: 0.84; }}
-      88% {{ opacity: 0.60; }}
-      100% {{ transform: translate(16px, 320px) rotate(270deg); opacity: 0; }}
-    }}
-    @keyframes leafDriftB {{
-      0% {{ transform: translate(0px, 0px) rotate(0deg); opacity: 0; }}
-      14% {{ opacity: 0.88; }}
-      48% {{ transform: translate(-42px, 150px) rotate(-120deg); opacity: 0.78; }}
-      86% {{ opacity: 0.55; }}
-      100% {{ transform: translate(22px, 300px) rotate(-250deg); opacity: 0; }}
-    }}
-    @keyframes moteFloat {{
-      0%, 100% {{ transform: translate(0px, 0px) scale(0.7); opacity: 0.18; }}
-      35% {{ transform: translate(14px, -22px) scale(1.15); opacity: 0.85; }}
-      70% {{ transform: translate(-10px, -36px) scale(0.95); opacity: 0.55; }}
-    }}
-    @keyframes mirrorPulse {{
-      0%, 100% {{ opacity: 0.55; transform: scale(0.96); }}
-      50% {{ opacity: 0.96; transform: scale(1.04); }}
+        dark_css = f"""    @keyframes mirrorPulse {{
+      0%, 100% {{ opacity: 0.54; transform: scale(0.96); }}
+      50% {{ opacity: 0.94; transform: scale(1.04); }}
     }}
     @keyframes starA {{
       0%, 100% {{ opacity: 0.62; }}
@@ -450,20 +446,155 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       62% {{ opacity: 0.96; }}
       86% {{ opacity: 0.66; }}
     }}
-    .beam-sway {{ animation: beamSway 22s ease-in-out infinite; }}
-    .leaf-a {{ animation: leafDriftA 21s ease-in-out infinite; }}
-    .leaf-b {{ animation: leafDriftB 24s ease-in-out infinite; }}
-    .mote-float {{ transform-box: fill-box; transform-origin: center; animation: moteFloat 16s ease-in-out infinite; }}
-    .mirror-pulse {{ transform-box: fill-box; transform-origin: center; animation: mirrorPulse 9s ease-in-out infinite; }}
+{ripple_css}
+    .mirror-pulse {{ transform-box: fill-box; transform-origin: center; animation: mirrorPulse 11.1s ease-in-out infinite; }}
     .star-a {{ animation: starA 5.1s ease-in-out infinite; }}
     .star-b {{ animation: starB 6.3s ease-in-out infinite; }}
-    .star-c {{ animation: starC 5.7s ease-in-out infinite; }}
+    .star-c {{ animation: starC 5.7s ease-in-out infinite; }}"""
+
+        dark_reduced = f""".star-a, .star-b, .star-c {{ opacity: 0.88; }}
+      .mirror-pulse {{ opacity: 0.76; }}
+      {ripple_reduced}"""
+
+        mode_fx = f"""
+    <!-- 2. Ethereal Silver-Blue Moonbeams through the Mallorn Canopy -->
+    <g id="night-beams" opacity="{beam_op}" style="mix-blend-mode:screen" filter="url(#blurBeam)">
+      <polygon points="820,0 1040,0 740,560 540,560" fill="url(#moonBeamGrad)" class="beam-a"/>
+      <g opacity="0.72">
+        <polygon points="560,0 740,0 480,540 320,540" fill="url(#moonBeamGrad)" class="beam-b"/>
+      </g>
+    </g>
+
+    <!-- 3. The Mirror of Galadriel (ethereal shimmering water surface at 842, 580) -->
+    <g id="galadriel-mirror" opacity="{mirror_op}" style="mix-blend-mode:screen">
+      <ellipse cx="842" cy="580" rx="92" ry="12" fill="url(#mirrorGlow)" class="mirror-pulse" style="animation-duration:7.3s;animation-delay:-1.9s"/>
+      <g opacity="0.62">
+        <ellipse cx="842" cy="580" rx="58" ry="6" fill="#d8f0ff" class="mirror-pulse" style="animation-duration:11.1s;animation-delay:-4.7s" filter="url(#blurTight)"/>
+      </g>
+      <ellipse cx="842" cy="566" rx="76" ry="28" fill="url(#mirrorMist)" class="mirror-pulse" style="animation-duration:13.7s;animation-delay:-8.3s"/>
+{ripple_xml}
+    </g>
+
+    <!-- 4. Asynchronously Twinkling Elven Star-Lanterns in the Boughs & Flets -->
+    <g id="star-lanterns" opacity="{lantern_op}" style="mix-blend-mode:screen">
+      {lanterns_xml}
+    </g>"""
+    else:
+        defs_mode = """    <filter id="blurBeam" x="-15%" y="-10%" width="130%" height="120%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="blurTight" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <filter id="dayRichness" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="1.12" result="sat"/>
+      <feComponentTransfer in="sat">
+        <feFuncR type="linear" slope="0.92" intercept="-0.01"/>
+        <feFuncG type="linear" slope="0.92" intercept="-0.01"/>
+        <feFuncB type="linear" slope="0.91" intercept="-0.01"/>
+      </feComponentTransfer>
+    </filter>
+
+    <!-- Golden Morning Sunbeam Gradient -->
+    <linearGradient id="sunBeamGrad" x1="50%" y1="0%" x2="25%" y2="100%">
+      <stop offset="0%" stop-color="#fff2c2" stop-opacity="0.26"/>
+      <stop offset="52%" stop-color="#ffd97d" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#ffd97d" stop-opacity="0"/>
+    </linearGradient>"""
+
+        dark_css = ""
+        dark_reduced = ""
+
+        mode_fx = f"""
+    <!-- 2. Dappled Golden Morning Sunbeams slanting through the Mallorn Canopy -->
+    <g id="day-beams" opacity="{beam_op}" style="mix-blend-mode:screen" filter="url(#blurBeam)">
+      <polygon points="940,0 1160,0 820,560 620,560" fill="url(#sunBeamGrad)" class="beam-a"/>
+      <g opacity="0.72">
+        <polygon points="620,0 820,0 540,540 360,540" fill="url(#sunBeamGrad)" class="beam-b"/>
+      </g>
+    </g>"""
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
+  <defs>
+{defs_mode}
+
+    <!-- Surface Fade -->
+{surface_grad}
+  </defs>
+
+  <style>
+    @keyframes beamSwayA {{
+      0%, 100% {{ opacity: 0.50; transform: translateX(0px) scaleX(0.97) skewX(0deg); }}
+      50% {{ opacity: 0.90; transform: translateX(13px) scaleX(1.04) skewX(1.2deg); }}
+    }}
+    @keyframes beamSwayB {{
+      0%, 100% {{ opacity: 0.46; transform: translateX(8px) scaleX(1.02) skewX(-0.8deg); }}
+      50% {{ opacity: 0.84; transform: translateX(-10px) scaleX(0.96) skewX(1.0deg); }}
+    }}
+    @keyframes leafDriftA {{
+      0% {{ transform: translate(0px, 0px) rotate(0deg) scaleY(1); opacity: 0; }}
+      12% {{ opacity: 0.92; }}
+      34% {{ transform: translate(34px, 108px) rotate(95deg) scaleY(0.28); opacity: 0.86; }}
+      64% {{ transform: translate(54px, 212px) rotate(195deg) scaleY(-0.85); opacity: 0.74; }}
+      88% {{ opacity: 0.56; }}
+      100% {{ transform: translate(18px, 320px) rotate(285deg) scaleY(0.45); opacity: 0; }}
+    }}
+    @keyframes leafDriftB {{
+      0% {{ transform: translate(0px, 0px) rotate(0deg) scaleY(1); opacity: 0; }}
+      14% {{ opacity: 0.88; }}
+      38% {{ transform: translate(-38px, 114px) rotate(-105deg) scaleY(0.24); opacity: 0.80; }}
+      68% {{ transform: translate(-18px, 210px) rotate(-190deg) scaleY(-0.80); opacity: 0.68; }}
+      86% {{ opacity: 0.52; }}
+      100% {{ transform: translate(24px, 305px) rotate(-265deg) scaleY(0.5); opacity: 0; }}
+    }}
+    @keyframes leafDriftC {{
+      0% {{ transform: translate(0px, 0px) rotate(12deg) scaleY(0.9); opacity: 0; }}
+      13% {{ opacity: 0.86; }}
+      40% {{ transform: translate(24px, 122px) rotate(-72deg) scaleY(-0.72); opacity: 0.80; }}
+      72% {{ transform: translate(-26px, 232px) rotate(48deg) scaleY(0.30); opacity: 0.64; }}
+      88% {{ opacity: 0.48; }}
+      100% {{ transform: translate(-8px, 315px) rotate(145deg) scaleY(0.85); opacity: 0; }}
+    }}
+    @keyframes moteFloatA {{
+      0% {{ transform: translate(0px, 8px) scale(0.65); opacity: 0; }}
+      18% {{ opacity: 0.78; }}
+      52% {{ transform: translate(14px, -22px) scale(1.12); opacity: 0.82; }}
+      84% {{ opacity: 0.46; }}
+      100% {{ transform: translate(-6px, -44px) scale(0.75); opacity: 0; }}
+    }}
+    @keyframes moteFloatB {{
+      0% {{ transform: translate(0px, 10px) scale(0.68); opacity: 0; }}
+      20% {{ opacity: 0.74; }}
+      55% {{ transform: translate(-16px, -18px) scale(1.08); opacity: 0.80; }}
+      85% {{ opacity: 0.42; }}
+      100% {{ transform: translate(8px, -40px) scale(0.72); opacity: 0; }}
+    }}
+    @keyframes moteFloatC {{
+      0% {{ transform: translate(0px, 6px) scale(0.70); opacity: 0; }}
+      16% {{ opacity: 0.76; }}
+      48% {{ transform: translate(10px, -26px) scale(1.14); opacity: 0.78; }}
+      82% {{ opacity: 0.44; }}
+      100% {{ transform: translate(-12px, -48px) scale(0.70); opacity: 0; }}
+    }}
+{dark_css}
+    .beam-a {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayA 23.7s ease-in-out infinite -6.4s; }}
+    .beam-b {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayB 31.3s ease-in-out infinite -17.9s; }}
+    .leaf-a {{ animation: leafDriftA 21.1s ease-in-out infinite; }}
+    .leaf-b {{ animation: leafDriftB 24.7s ease-in-out infinite; }}
+    .leaf-c {{ animation: leafDriftC 22.9s ease-in-out infinite; }}
+    .mote-a {{ transform-box: fill-box; transform-origin: center; animation: moteFloatA 15.1s ease-in-out infinite; }}
+    .mote-b {{ transform-box: fill-box; transform-origin: center; animation: moteFloatB 17.9s ease-in-out infinite; }}
+    .mote-c {{ transform-box: fill-box; transform-origin: center; animation: moteFloatC 19.3s ease-in-out infinite; }}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
-      .star-a, .star-b, .star-c {{ opacity: 0.88; }}
-      .mirror-pulse {{ opacity: 0.78; }}
-      .mote-float {{ opacity: 0.55; }}
+      .beam-a {{ opacity: 0.68; transform: none; }}
+      .beam-b {{ opacity: 0.54; transform: none; }}
+      .leaf-a {{ opacity: 0.72; transform: translate(22px, 118px) rotate(42deg); }}
+      .leaf-b {{ opacity: 0.68; transform: translate(-18px, 146px) rotate(-54deg); }}
+      .leaf-c {{ opacity: 0.66; transform: translate(10px, 174px) rotate(24deg); }}
+      .mote-a, .mote-b, .mote-c {{ opacity: 0.48; }}
+      {dark_reduced}
     }}
   </style>
 
@@ -476,7 +607,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     {mode_fx}
 
     <!-- 5. Drifting Elven Light Motes -->
-    <g id="light-motes" style="mix-blend-mode:screen" filter="url(#blurTight)">
+    <g id="light-motes" opacity="{motes_op}" style="mix-blend-mode:screen" filter="url(#blurTight)">
       {motes_xml}
     </g>
 
