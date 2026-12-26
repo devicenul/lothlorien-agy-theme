@@ -330,6 +330,46 @@ def build_light_motes(is_dark: bool, is_home: bool) -> str:
     )
 
 
+def build_mirror_forest_glow(is_dark: bool, is_home: bool) -> str:
+    """Luminous upward silver-blue / starlight illumination from the Mirror of Galadriel into the surrounding mallorn forest."""
+    glow_op = ("0.85" if is_home else "0.48") if is_dark else ("0.42" if is_home else "0.24")
+    return (
+        f'<g id="mirror-forest-glow" opacity="{glow_op}" style="mix-blend-mode:screen">\n'
+        f'      <!-- Soft upward radial wash illuminating overhanging mallorn boughs & clearing air -->\n'
+        f'      <ellipse cx="842" cy="434" rx="285" ry="215" fill="url(#mirrorUpwardWash)" class="mirror-forest-pulse" '
+        f'style="animation-duration:13.7s;animation-delay:-8.3s"/>\n'
+        f'      <!-- Reflected silver-blue bounce onto nearby mallorn trunks, roots & stone pedestal -->\n'
+        f'      <ellipse cx="722" cy="524" rx="148" ry="116" fill="url(#mirrorTrunkWash)" class="mirror-forest-pulse" '
+        f'style="animation-duration:11.1s;animation-delay:-4.7s"/>\n'
+        f'      <ellipse cx="994" cy="516" rx="156" ry="124" fill="url(#mirrorTrunkWash)" class="mirror-forest-pulse" '
+        f'style="animation-duration:11.1s;animation-delay:-6.1s"/>\n'
+        f'      <ellipse cx="842" cy="604" rx="126" ry="52" fill="url(#mirrorTrunkWash)" class="mirror-forest-pulse" '
+        f'style="animation-duration:7.3s;animation-delay:-1.9s"/>\n'
+        f'      <!-- Soft low basin mist halo hugging the pedestal rim -->\n'
+        f'      <ellipse cx="842" cy="584" rx="138" ry="24" fill="url(#mirrorRimMist)" class="mirror-forest-pulse" '
+        f'style="animation-duration:7.3s;animation-delay:-1.9s"/>\n'
+        f'      <g opacity="0.72">\n'
+        f'        <ellipse cx="842" cy="572" rx="182" ry="38" fill="url(#mirrorRimMist)" class="mirror-forest-pulse" '
+        f'style="animation-duration:13.7s;animation-delay:-8.3s"/>\n'
+        f'      </g>\n'
+        f'    </g>'
+    )
+
+
+def build_canopy_shimmer() -> str:
+    """Subtle feather-soft starlight/sunlight shimmer pulses along the upper mallorn canopy edge (Home only)."""
+    return (
+        '<g id="canopy-starlight-shimmer" opacity="0.82" style="mix-blend-mode:screen">\n'
+        '      <ellipse cx="410" cy="68" rx="135" ry="46" fill="url(#canopyShimmerGrad)" class="canopy-shimmer-a" '
+        'style="animation-duration:29.3s;animation-delay:-7.4s"/>\n'
+        '      <ellipse cx="765" cy="58" rx="155" ry="48" fill="url(#canopyShimmerGrad)" class="canopy-shimmer-b" '
+        'style="animation-duration:41.7s;animation-delay:-19.8s"/>\n'
+        '      <ellipse cx="1095" cy="62" rx="140" ry="44" fill="url(#canopyShimmerGrad)" class="canopy-shimmer-a" '
+        'style="animation-duration:29.3s;animation-delay:-21.1s"/>\n'
+        '    </g>'
+    )
+
+
 def build_mirror_wisps(is_dark: bool) -> str:
     """Occasional solitary pale-silver/gold starlight wisps rising gently out of the Mirror of Galadriel (Home only)."""
     wisp_op = "0.86" if is_dark else "0.62"
@@ -533,8 +573,28 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       </g>
     </g>"""
 
+    mirror_forest_xml = build_mirror_forest_glow(is_dark, is_home)
+    mirror_forest_defs = f"""    <!-- Mirror of Galadriel Upward Forest Illumination & Low Basin Mist Halo -->
+    <radialGradient id="mirrorUpwardWash" cx="50%" cy="78%" r="60%">
+      <stop offset="0%" stop-color="#e0f4ff" stop-opacity="{"0.46" if is_dark else "0.38"}"/>
+      <stop offset="36%" stop-color="#86c6f5" stop-opacity="{"0.24" if is_dark else "0.18"}"/>
+      <stop offset="70%" stop-color="#4d8fd1" stop-opacity="{"0.09" if is_dark else "0.06"}"/>
+      <stop offset="100%" stop-color="#2a5894" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mirrorTrunkWash" cx="50%" cy="56%" r="50%">
+      <stop offset="0%" stop-color="#c4e8ff" stop-opacity="{"0.36" if is_dark else "0.28"}"/>
+      <stop offset="48%" stop-color="#6cb2e8" stop-opacity="{"0.15" if is_dark else "0.11"}"/>
+      <stop offset="100%" stop-color="#3268a8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mirrorRimMist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e8f7ff" stop-opacity="{"0.54" if is_dark else "0.42"}"/>
+      <stop offset="44%" stop-color="#9ed4fa" stop-opacity="{"0.26" if is_dark else "0.18"}"/>
+      <stop offset="78%" stop-color="#5292cf" stop-opacity="{"0.09" if is_dark else "0.05"}"/>
+      <stop offset="100%" stop-color="#2b5c96" stop-opacity="0"/>
+    </radialGradient>"""
+
     if is_home:
-        wisp_defs = """    <radialGradient id="mirrorWispSilver" cx="50%" cy="50%" r="50%">
+        wisp_defs = f"""    <radialGradient id="mirrorWispSilver" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#f0f8ff" stop-opacity="0.88"/>
       <stop offset="45%" stop-color="#a8d8ff" stop-opacity="0.34"/>
       <stop offset="100%" stop-color="#5c98d8" stop-opacity="0"/>
@@ -543,6 +603,11 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="0%" stop-color="#fff6d4" stop-opacity="0.86"/>
       <stop offset="45%" stop-color="#f2cf78" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#b88828" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="canopyShimmerGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{"#dceeff" if is_dark else "#fff6cc"}" stop-opacity="{"0.26" if is_dark else "0.28"}"/>
+      <stop offset="48%" stop-color="{"#9ec8f2" if is_dark else "#f5d67a"}" stop-opacity="{"0.10" if is_dark else "0.11"}"/>
+      <stop offset="100%" stop-color="{"#4d7eb8" if is_dark else "#d9a93b"}" stop-opacity="0"/>
     </radialGradient>"""
         wisp_css = """    @keyframes mirrorWispA {
       0%, 28% { transform: translate(0px, 4px) scale(0.55); opacity: 0; }
@@ -558,10 +623,29 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       86% { transform: translate(-8px, -48px) scale(0.82); opacity: 0.24; }
       96%, 100% { transform: translate(-2px, -62px) scale(0.48); opacity: 0; }
     }
+    @keyframes canopyShimmerA {
+      0%, 100% { opacity: 0.16; transform: scale(0.95); }
+      46% { opacity: 0.84; transform: scale(1.05); }
+      78% { opacity: 0.28; transform: scale(0.98); }
+    }
+    @keyframes canopyShimmerB {
+      0%, 100% { opacity: 0.22; transform: scale(0.96); }
+      38% { opacity: 0.78; transform: scale(1.04); }
+      72% { opacity: 0.14; transform: scale(0.95); }
+    }
     .mirror-wisp-a { transform-box: fill-box; transform-origin: center; animation: mirrorWispA 19.7s ease-in-out infinite -5.1s; }
-    .mirror-wisp-b { transform-box: fill-box; transform-origin: center; animation: mirrorWispB 29.3s ease-in-out infinite -16.7s; }"""
-        wisp_reduced = ".mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }"
-        wisp_fx = f"\n    <!-- 4b. Occasional Solitary Mirror Starlight Wisps (Home only) -->\n    {build_mirror_wisps(is_dark)}"
+    .mirror-wisp-b { transform-box: fill-box; transform-origin: center; animation: mirrorWispB 29.3s ease-in-out infinite -16.7s; }
+    .canopy-shimmer-a { transform-box: fill-box; transform-origin: center; animation: canopyShimmerA 29.3s ease-in-out infinite; }
+    .canopy-shimmer-b { transform-box: fill-box; transform-origin: center; animation: canopyShimmerB 41.7s ease-in-out infinite; }"""
+        wisp_reduced = (
+            ".mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }\n"
+            "      .canopy-shimmer-a, .canopy-shimmer-b { opacity: 0.30; transform: none; }"
+        )
+        wisp_fx = (
+            f"\n    <!-- 4b. Occasional Solitary Mirror Starlight Wisps & Upper Canopy Shimmer (Home only) -->\n"
+            f"    {build_mirror_wisps(is_dark)}\n"
+            f"    {build_canopy_shimmer()}"
+        )
     else:
         wisp_defs = ""
         wisp_css = ""
@@ -571,6 +655,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
   <defs>
 {defs_mode}
+{mirror_forest_defs}
 {wisp_defs}
 
     <!-- Surface Fade -->
@@ -631,8 +716,13 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       82% {{ opacity: 0.44; }}
       100% {{ transform: translate(-12px, -48px) scale(0.70); opacity: 0; }}
     }}
+    @keyframes mirrorForestPulse {{
+      0%, 100% {{ opacity: 0.56; transform: scale(0.96); }}
+      50% {{ opacity: 0.96; transform: scale(1.04); }}
+    }}
 {dark_css}
 {wisp_css}
+    .mirror-forest-pulse {{ transform-box: fill-box; transform-origin: center; animation: mirrorForestPulse 11.1s ease-in-out infinite; }}
     .beam-a {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayA 23.7s ease-in-out infinite -6.4s; }}
     .beam-b {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayB 31.3s ease-in-out infinite -17.9s; }}
     .leaf-a {{ animation: leafDriftA 21.1s ease-in-out infinite; }}
@@ -650,6 +740,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       .leaf-b {{ opacity: 0.68; transform: translate(-18px, 146px) rotate(-54deg); }}
       .leaf-c {{ opacity: 0.66; transform: translate(10px, 174px) rotate(24deg); }}
       .mote-a, .mote-b, .mote-c {{ opacity: 0.48; }}
+      .mirror-forest-pulse {{ opacity: 0.72; transform: none; }}
       {dark_reduced}
       {wisp_reduced}
     }}
@@ -661,6 +752,8 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
   <g transform="translate(0, {y_shift})">
     <!-- 1. Photorealistic Caras Galadhon Matte Painting Base -->
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"{img_filter}/>
+    <!-- 1b. Mirror of Galadriel Upward Silver-Blue Forest Illumination & Low Basin Mist Halo -->
+    {mirror_forest_xml}
     {mode_fx}{wisp_fx}
 
     <!-- 5. Drifting Elven Light Motes -->
