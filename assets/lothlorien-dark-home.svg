@@ -41,6 +41,16 @@
       <stop offset="62%" stop-color="#6ca8de" stop-opacity="0.09"/>
       <stop offset="100%" stop-color="#386498" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="mirrorWispSilver" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f0f8ff" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#a8d8ff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#5c98d8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mirrorWispGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff6d4" stop-opacity="0.86"/>
+      <stop offset="45%" stop-color="#f2cf78" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#b88828" stop-opacity="0"/>
+    </radialGradient>
 
     <!-- Surface Fade -->
     <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -138,6 +148,22 @@
     .star-a { animation: starA 5.1s ease-in-out infinite; }
     .star-b { animation: starB 6.3s ease-in-out infinite; }
     .star-c { animation: starC 5.7s ease-in-out infinite; }
+    @keyframes mirrorWispA {
+      0%, 28% { transform: translate(0px, 4px) scale(0.55); opacity: 0; }
+      40% { opacity: 0.78; }
+      62% { transform: translate(-12px, -28px) scale(1.08); opacity: 0.72; }
+      82% { transform: translate(8px, -50px) scale(0.86); opacity: 0.28; }
+      94%, 100% { transform: translate(2px, -64px) scale(0.5); opacity: 0; }
+    }
+    @keyframes mirrorWispB {
+      0%, 34% { transform: translate(0px, 4px) scale(0.55); opacity: 0; }
+      46% { opacity: 0.72; }
+      68% { transform: translate(14px, -26px) scale(1.04); opacity: 0.66; }
+      86% { transform: translate(-8px, -48px) scale(0.82); opacity: 0.24; }
+      96%, 100% { transform: translate(-2px, -62px) scale(0.48); opacity: 0; }
+    }
+    .mirror-wisp-a { transform-box: fill-box; transform-origin: center; animation: mirrorWispA 19.7s ease-in-out infinite -5.1s; }
+    .mirror-wisp-b { transform-box: fill-box; transform-origin: center; animation: mirrorWispB 29.3s ease-in-out infinite -16.7s; }
     .beam-a { transform-box: fill-box; transform-origin: top center; animation: beamSwayA 23.7s ease-in-out infinite -6.4s; }
     .beam-b { transform-box: fill-box; transform-origin: top center; animation: beamSwayB 31.3s ease-in-out infinite -17.9s; }
     .leaf-a { animation: leafDriftA 21.1s ease-in-out infinite; }
@@ -158,6 +184,7 @@
       .star-a, .star-b, .star-c { opacity: 0.88; }
       .mirror-pulse { opacity: 0.76; }
       .mirror-ripple { opacity: 0.22; transform: scale(0.85); }
+      .mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }
     }
   </style>
 
@@ -250,6 +277,17 @@
         <circle cx="638" cy="92" r="2.6" fill="#f0f7ff" class="star-c" style="animation-duration:6.9s;animation-delay:-4.1s"/>
         <circle cx="874" cy="78" r="2.4" fill="#fff5cc" class="star-a" style="animation-duration:4.5s;animation-delay:-1.6s"/>
         <circle cx="1178" cy="86" r="2.6" fill="#f0f7ff" class="star-b" style="animation-duration:7.5s;animation-delay:-5.2s"/>
+      </g>
+    </g>
+    <!-- 4b. Occasional Solitary Mirror Starlight Wisps (Home only) -->
+    <g id="mirror-starlight-wisps" opacity="0.86" style="mix-blend-mode:screen">
+      <g class="mirror-wisp-a">
+        <circle cx="834" cy="576" r="7.5" fill="url(#mirrorWispSilver)"/>
+        <circle cx="834" cy="576" r="1.7" fill="#e6f5ff" filter="url(#blurTight)"/>
+      </g>
+      <g class="mirror-wisp-b">
+        <circle cx="852" cy="578" r="6.8" fill="url(#mirrorWispGold)"/>
+        <circle cx="852" cy="578" r="1.5" fill="#fff2c2" filter="url(#blurTight)"/>
       </g>
     </g>
 

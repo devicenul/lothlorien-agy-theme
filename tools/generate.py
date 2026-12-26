@@ -330,6 +330,25 @@ def build_light_motes(is_dark: bool, is_home: bool) -> str:
     )
 
 
+def build_mirror_wisps(is_dark: bool) -> str:
+    """Occasional solitary pale-silver/gold starlight wisps rising gently out of the Mirror of Galadriel (Home only)."""
+    wisp_op = "0.86" if is_dark else "0.62"
+    c_silver = "#e6f5ff" if is_dark else "#f2f8ff"
+    c_gold = "#fff2c2" if is_dark else "#fff6d4"
+    return (
+        f'<g id="mirror-starlight-wisps" opacity="{wisp_op}" style="mix-blend-mode:screen">\n'
+        f'      <g class="mirror-wisp-a">\n'
+        f'        <circle cx="834" cy="576" r="7.5" fill="url(#mirrorWispSilver)"/>\n'
+        f'        <circle cx="834" cy="576" r="1.7" fill="{c_silver}" filter="url(#blurTight)"/>\n'
+        f"      </g>\n"
+        f'      <g class="mirror-wisp-b">\n'
+        f'        <circle cx="852" cy="578" r="6.8" fill="url(#mirrorWispGold)"/>\n'
+        f'        <circle cx="852" cy="578" r="1.5" fill="{c_gold}" filter="url(#blurTight)"/>\n'
+        f"      </g>\n"
+        f"    </g>"
+    )
+
+
 def render_svg(b64_img: str, variant: str, surface: str) -> str:
     is_dark = variant == "dark"
     is_home = surface == "home"
@@ -514,9 +533,45 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       </g>
     </g>"""
 
+    if is_home:
+        wisp_defs = """    <radialGradient id="mirrorWispSilver" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f0f8ff" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#a8d8ff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#5c98d8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mirrorWispGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff6d4" stop-opacity="0.86"/>
+      <stop offset="45%" stop-color="#f2cf78" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#b88828" stop-opacity="0"/>
+    </radialGradient>"""
+        wisp_css = """    @keyframes mirrorWispA {
+      0%, 28% { transform: translate(0px, 4px) scale(0.55); opacity: 0; }
+      40% { opacity: 0.78; }
+      62% { transform: translate(-12px, -28px) scale(1.08); opacity: 0.72; }
+      82% { transform: translate(8px, -50px) scale(0.86); opacity: 0.28; }
+      94%, 100% { transform: translate(2px, -64px) scale(0.5); opacity: 0; }
+    }
+    @keyframes mirrorWispB {
+      0%, 34% { transform: translate(0px, 4px) scale(0.55); opacity: 0; }
+      46% { opacity: 0.72; }
+      68% { transform: translate(14px, -26px) scale(1.04); opacity: 0.66; }
+      86% { transform: translate(-8px, -48px) scale(0.82); opacity: 0.24; }
+      96%, 100% { transform: translate(-2px, -62px) scale(0.48); opacity: 0; }
+    }
+    .mirror-wisp-a { transform-box: fill-box; transform-origin: center; animation: mirrorWispA 19.7s ease-in-out infinite -5.1s; }
+    .mirror-wisp-b { transform-box: fill-box; transform-origin: center; animation: mirrorWispB 29.3s ease-in-out infinite -16.7s; }"""
+        wisp_reduced = ".mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }"
+        wisp_fx = f"\n    <!-- 4b. Occasional Solitary Mirror Starlight Wisps (Home only) -->\n    {build_mirror_wisps(is_dark)}"
+    else:
+        wisp_defs = ""
+        wisp_css = ""
+        wisp_reduced = ""
+        wisp_fx = ""
+
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
   <defs>
 {defs_mode}
+{wisp_defs}
 
     <!-- Surface Fade -->
 {surface_grad}
@@ -577,6 +632,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       100% {{ transform: translate(-12px, -48px) scale(0.70); opacity: 0; }}
     }}
 {dark_css}
+{wisp_css}
     .beam-a {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayA 23.7s ease-in-out infinite -6.4s; }}
     .beam-b {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayB 31.3s ease-in-out infinite -17.9s; }}
     .leaf-a {{ animation: leafDriftA 21.1s ease-in-out infinite; }}
@@ -595,6 +651,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       .leaf-c {{ opacity: 0.66; transform: translate(10px, 174px) rotate(24deg); }}
       .mote-a, .mote-b, .mote-c {{ opacity: 0.48; }}
       {dark_reduced}
+      {wisp_reduced}
     }}
   </style>
 
@@ -604,7 +661,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
   <g transform="translate(0, {y_shift})">
     <!-- 1. Photorealistic Caras Galadhon Matte Painting Base -->
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"{img_filter}/>
-    {mode_fx}
+    {mode_fx}{wisp_fx}
 
     <!-- 5. Drifting Elven Light Motes -->
     <g id="light-motes" opacity="{motes_op}" style="mix-blend-mode:screen" filter="url(#blurTight)">

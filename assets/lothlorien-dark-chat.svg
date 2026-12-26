@@ -42,6 +42,7 @@
       <stop offset="100%" stop-color="#386498" stop-opacity="0"/>
     </radialGradient>
 
+
     <!-- Surface Fade -->
     <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
       <stop offset="0%" stop-color="#0b111c" stop-opacity="0.22"/>
@@ -131,6 +132,7 @@
     .star-a { animation: starA 5.1s ease-in-out infinite; }
     .star-b { animation: starB 6.3s ease-in-out infinite; }
     .star-c { animation: starC 5.7s ease-in-out infinite; }
+
     .beam-a { transform-box: fill-box; transform-origin: top center; animation: beamSwayA 23.7s ease-in-out infinite -6.4s; }
     .beam-b { transform-box: fill-box; transform-origin: top center; animation: beamSwayB 31.3s ease-in-out infinite -17.9s; }
     .leaf-a { animation: leafDriftA 21.1s ease-in-out infinite; }
@@ -150,6 +152,7 @@
       .mote-a, .mote-b, .mote-c { opacity: 0.48; }
       .star-a, .star-b, .star-c { opacity: 0.88; }
       .mirror-pulse { opacity: 0.76; }
+      
       
     }
   </style>
