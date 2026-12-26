@@ -206,7 +206,7 @@ def check_wcag(theme: dict) -> bool:
 def build_mallorn_leaves(is_dark: bool, is_home: bool) -> str:
     """Slow-falling golden mallorn leaves with varied sizes, 3 drift curves, and 3D scaleY tumble."""
     colors = ["#b8d4f0", "#d9c88c", "#a4c4e8"] if is_dark else ["#f0c44d", "#e3a634", "#f5d76e"]
-    op = ("0.52" if is_dark else "0.88") if is_home else ("0.36" if is_dark else "0.62")
+    op = ("0.52" if is_dark else "0.88") if is_home else ("0.58" if is_dark else "0.86")
     # (x, y, rx, dur, delay, cls)
     if is_home:
         leaves = [
@@ -332,7 +332,7 @@ def build_light_motes(is_dark: bool, is_home: bool) -> str:
 
 def build_mirror_forest_glow(is_dark: bool, is_home: bool) -> str:
     """Luminous upward silver-blue / starlight illumination from the Mirror of Galadriel into the surrounding mallorn forest."""
-    glow_op = ("0.85" if is_home else "0.48") if is_dark else ("0.42" if is_home else "0.24")
+    glow_op = ("0.85" if is_home else "0.62") if is_dark else ("0.42" if is_home else "0.52")
     return (
         f'<g id="mirror-forest-glow" opacity="{glow_op}" style="mix-blend-mode:screen">\n'
         f'      <!-- Soft upward radial wash illuminating overhanging mallorn boughs & clearing air -->\n'
@@ -356,10 +356,12 @@ def build_mirror_forest_glow(is_dark: bool, is_home: bool) -> str:
     )
 
 
-def build_canopy_shimmer() -> str:
-    """Subtle feather-soft starlight/sunlight shimmer pulses along the upper mallorn canopy edge (Home only)."""
+def build_canopy_shimmer(is_home: bool) -> str:
+    """Subtle feather-soft starlight/sunlight shimmer pulses along the upper mallorn canopy edge."""
+    calm_cls = "" if is_home else ' class="calm-hide"'
+    op = "0.82" if is_home else "0.68"
     return (
-        '<g id="canopy-starlight-shimmer" opacity="0.82" style="mix-blend-mode:screen">\n'
+        f'<g id="canopy-starlight-shimmer"{calm_cls} opacity="{op}" style="mix-blend-mode:screen">\n'
         '      <ellipse cx="410" cy="68" rx="135" ry="46" fill="url(#canopyShimmerGrad)" class="canopy-shimmer-a" '
         'style="animation-duration:29.3s;animation-delay:-7.4s"/>\n'
         '      <ellipse cx="765" cy="58" rx="155" ry="48" fill="url(#canopyShimmerGrad)" class="canopy-shimmer-b" '
@@ -370,13 +372,14 @@ def build_canopy_shimmer() -> str:
     )
 
 
-def build_mirror_wisps(is_dark: bool) -> str:
-    """Occasional solitary pale-silver/gold starlight wisps rising gently out of the Mirror of Galadriel (Home only)."""
-    wisp_op = "0.86" if is_dark else "0.62"
+def build_mirror_wisps(is_dark: bool, is_home: bool) -> str:
+    """Occasional solitary pale-silver/gold starlight wisps rising gently out of the Mirror of Galadriel."""
+    wisp_op = ("0.86" if is_dark else "0.62") if is_home else ("0.72" if is_dark else "0.58")
+    calm_cls = "" if is_home else ' class="calm-hide"'
     c_silver = "#e6f5ff" if is_dark else "#f2f8ff"
     c_gold = "#fff2c2" if is_dark else "#fff6d4"
     return (
-        f'<g id="mirror-starlight-wisps" opacity="{wisp_op}" style="mix-blend-mode:screen">\n'
+        f'<g id="mirror-starlight-wisps"{calm_cls} opacity="{wisp_op}" style="mix-blend-mode:screen">\n'
         f'      <g class="mirror-wisp-a">\n'
         f'        <circle cx="834" cy="576" r="7.5" fill="url(#mirrorWispSilver)"/>\n'
         f'        <circle cx="834" cy="576" r="1.7" fill="{c_silver}" filter="url(#blurTight)"/>\n'
@@ -396,7 +399,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
 
     leaves_xml = build_mallorn_leaves(is_dark, is_home)
     motes_xml = build_light_motes(is_dark, is_home)
-    motes_op = "1" if is_home else "0.58"
+    motes_op = "1" if is_home else "0.88"
     beam_op = "1" if is_home else "0.62"
 
     base_bg = "#0b111c" if is_dark else "#efeae0"
@@ -422,24 +425,13 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
         lanterns_xml = build_star_lanterns()
         lantern_op = "1" if is_home else "0.62"
         mirror_op = "1" if is_home else "0.64"
+        ripple_cls = "mirror-ripple" if is_home else "mirror-ripple calm-hide"
         ripple_xml = (
-            """      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#d8f2ff" stroke-width="0.95" class="mirror-ripple" style="animation-duration:8.9s;animation-delay:-2.1s"/>
-      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#b0dcfa" stroke-width="0.8" class="mirror-ripple" style="animation-duration:11.3s;animation-delay:-6.7s"/>"""
-            if is_home
-            else ""
+            f'      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#d8f2ff" stroke-width="0.95" class="{ripple_cls}" style="animation-duration:8.9s;animation-delay:-2.1s"/>\n'
+            f'      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#b0dcfa" stroke-width="0.8" class="{ripple_cls}" style="animation-duration:11.3s;animation-delay:-6.7s"/>'
         )
-        ripple_css = (
-            """    @keyframes mirrorRipple {
-      0% { transform: scale(0.45); opacity: 0; }
-      22% { opacity: 0.42; }
-      78% { opacity: 0.14; }
-      100% { transform: scale(1.18); opacity: 0; }
-    }
-    .mirror-ripple { transform-box: fill-box; transform-origin: center; animation: mirrorRipple 8.9s ease-out infinite; }"""
-            if is_home
-            else ""
-        )
-        ripple_reduced = ".mirror-ripple { opacity: 0.22; transform: scale(0.85); }" if is_home else ""
+        ripple_css = ""
+        ripple_reduced = ""
 
         defs_mode = """    <filter id="blurBeam" x="-15%" y="-10%" width="130%" height="120%">
       <feGaussianBlur stdDeviation="6"/>
@@ -564,6 +556,8 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
         dark_css = ""
         dark_reduced = ""
 
+        light_ripple_cls = "mirror-ripple" if is_home else "mirror-ripple calm-hide"
+        light_ripple_op = "0.68" if is_home else "0.62"
         mode_fx = f"""
     <!-- 2. Dappled Golden Morning Sunbeams slanting through the Mallorn Canopy -->
     <g id="day-beams" opacity="{beam_op}" style="mix-blend-mode:screen" filter="url(#blurBeam)">
@@ -571,6 +565,12 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <g opacity="0.72">
         <polygon points="620,0 820,0 540,540 360,540" fill="url(#sunBeamGrad)" class="beam-b"/>
       </g>
+    </g>
+
+    <!-- 3. Subtle Sunlit Ripples on the Mirror of Galadriel (842, 580) -->
+    <g id="galadriel-mirror-ripples" opacity="{light_ripple_op}" style="mix-blend-mode:screen">
+      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#fff7d6" stroke-width="0.95" class="{light_ripple_cls}" style="animation-duration:8.9s;animation-delay:-2.1s"/>
+      <ellipse cx="842" cy="580" rx="52" ry="7.2" fill="none" stroke="#d8f0ff" stroke-width="0.8" class="{light_ripple_cls}" style="animation-duration:11.3s;animation-delay:-6.7s"/>
     </g>"""
 
     mirror_forest_xml = build_mirror_forest_glow(is_dark, is_home)
@@ -593,8 +593,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="100%" stop-color="#2b5c96" stop-opacity="0"/>
     </radialGradient>"""
 
-    if is_home:
-        wisp_defs = f"""    <radialGradient id="mirrorWispSilver" cx="50%" cy="50%" r="50%">
+    wisp_defs = f"""    <radialGradient id="mirrorWispSilver" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#f0f8ff" stop-opacity="0.88"/>
       <stop offset="45%" stop-color="#a8d8ff" stop-opacity="0.34"/>
       <stop offset="100%" stop-color="#5c98d8" stop-opacity="0"/>
@@ -609,7 +608,13 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="48%" stop-color="{"#9ec8f2" if is_dark else "#f5d67a"}" stop-opacity="{"0.10" if is_dark else "0.11"}"/>
       <stop offset="100%" stop-color="{"#4d7eb8" if is_dark else "#d9a93b"}" stop-opacity="0"/>
     </radialGradient>"""
-        wisp_css = """    @keyframes mirrorWispA {
+    wisp_css = """    @keyframes mirrorRipple {
+      0% { transform: scale(0.45); opacity: 0; }
+      22% { opacity: 0.42; }
+      78% { opacity: 0.14; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    @keyframes mirrorWispA {
       0%, 28% { transform: translate(0px, 4px) scale(0.55); opacity: 0; }
       40% { opacity: 0.78; }
       62% { transform: translate(-12px, -28px) scale(1.08); opacity: 0.72; }
@@ -633,24 +638,21 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       38% { opacity: 0.78; transform: scale(1.04); }
       72% { opacity: 0.14; transform: scale(0.95); }
     }
+    .mirror-ripple { transform-box: fill-box; transform-origin: center; animation: mirrorRipple 8.9s ease-out infinite; }
     .mirror-wisp-a { transform-box: fill-box; transform-origin: center; animation: mirrorWispA 19.7s ease-in-out infinite -5.1s; }
     .mirror-wisp-b { transform-box: fill-box; transform-origin: center; animation: mirrorWispB 29.3s ease-in-out infinite -16.7s; }
     .canopy-shimmer-a { transform-box: fill-box; transform-origin: center; animation: canopyShimmerA 29.3s ease-in-out infinite; }
     .canopy-shimmer-b { transform-box: fill-box; transform-origin: center; animation: canopyShimmerB 41.7s ease-in-out infinite; }"""
-        wisp_reduced = (
-            ".mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }\n"
-            "      .canopy-shimmer-a, .canopy-shimmer-b { opacity: 0.30; transform: none; }"
-        )
-        wisp_fx = (
-            f"\n    <!-- 4b. Occasional Solitary Mirror Starlight Wisps & Upper Canopy Shimmer (Home only) -->\n"
-            f"    {build_mirror_wisps(is_dark)}\n"
-            f"    {build_canopy_shimmer()}"
-        )
-    else:
-        wisp_defs = ""
-        wisp_css = ""
-        wisp_reduced = ""
-        wisp_fx = ""
+    wisp_reduced = (
+        ".mirror-ripple { opacity: 0.22; transform: scale(0.85); }\n"
+        "      .mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }\n"
+        "      .canopy-shimmer-a, .canopy-shimmer-b { opacity: 0.30; transform: none; }"
+    )
+    wisp_fx = (
+        f"\n    <!-- 4b. Occasional Solitary Mirror Starlight Wisps & Upper Canopy Shimmer -->\n"
+        f"    {build_mirror_wisps(is_dark, is_home)}\n"
+        f"    {build_canopy_shimmer(is_home)}"
+    )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
   <defs>
@@ -725,9 +727,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .mirror-forest-pulse {{ transform-box: fill-box; transform-origin: center; animation: mirrorForestPulse 11.1s ease-in-out infinite; }}
     .beam-a {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayA 23.7s ease-in-out infinite -6.4s; }}
     .beam-b {{ transform-box: fill-box; transform-origin: top center; animation: beamSwayB 31.3s ease-in-out infinite -17.9s; }}
-    .leaf-a {{ animation: leafDriftA 21.1s ease-in-out infinite; }}
-    .leaf-b {{ animation: leafDriftB 24.7s ease-in-out infinite; }}
-    .leaf-c {{ animation: leafDriftC 22.9s ease-in-out infinite; }}
+    .leaf-a {{ transform-box: fill-box; transform-origin: center; animation: leafDriftA 21.1s ease-in-out infinite; }}
+    .leaf-b {{ transform-box: fill-box; transform-origin: center; animation: leafDriftB 24.7s ease-in-out infinite; }}
+    .leaf-c {{ transform-box: fill-box; transform-origin: center; animation: leafDriftC 22.9s ease-in-out infinite; }}
     .mote-a {{ transform-box: fill-box; transform-origin: center; animation: moteFloatA 15.1s ease-in-out infinite; }}
     .mote-b {{ transform-box: fill-box; transform-origin: center; animation: moteFloatB 17.9s ease-in-out infinite; }}
     .mote-c {{ transform-box: fill-box; transform-origin: center; animation: moteFloatC 19.3s ease-in-out infinite; }}

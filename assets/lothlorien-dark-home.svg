@@ -164,17 +164,17 @@
       62% { opacity: 0.96; }
       86% { opacity: 0.66; }
     }
+
+    .mirror-pulse { transform-box: fill-box; transform-origin: center; animation: mirrorPulse 11.1s ease-in-out infinite; }
+    .star-a { animation: starA 5.1s ease-in-out infinite; }
+    .star-b { animation: starB 6.3s ease-in-out infinite; }
+    .star-c { animation: starC 5.7s ease-in-out infinite; }
     @keyframes mirrorRipple {
       0% { transform: scale(0.45); opacity: 0; }
       22% { opacity: 0.42; }
       78% { opacity: 0.14; }
       100% { transform: scale(1.18); opacity: 0; }
     }
-    .mirror-ripple { transform-box: fill-box; transform-origin: center; animation: mirrorRipple 8.9s ease-out infinite; }
-    .mirror-pulse { transform-box: fill-box; transform-origin: center; animation: mirrorPulse 11.1s ease-in-out infinite; }
-    .star-a { animation: starA 5.1s ease-in-out infinite; }
-    .star-b { animation: starB 6.3s ease-in-out infinite; }
-    .star-c { animation: starC 5.7s ease-in-out infinite; }
     @keyframes mirrorWispA {
       0%, 28% { transform: translate(0px, 4px) scale(0.55); opacity: 0; }
       40% { opacity: 0.78; }
@@ -199,6 +199,7 @@
       38% { opacity: 0.78; transform: scale(1.04); }
       72% { opacity: 0.14; transform: scale(0.95); }
     }
+    .mirror-ripple { transform-box: fill-box; transform-origin: center; animation: mirrorRipple 8.9s ease-out infinite; }
     .mirror-wisp-a { transform-box: fill-box; transform-origin: center; animation: mirrorWispA 19.7s ease-in-out infinite -5.1s; }
     .mirror-wisp-b { transform-box: fill-box; transform-origin: center; animation: mirrorWispB 29.3s ease-in-out infinite -16.7s; }
     .canopy-shimmer-a { transform-box: fill-box; transform-origin: center; animation: canopyShimmerA 29.3s ease-in-out infinite; }
@@ -206,9 +207,9 @@
     .mirror-forest-pulse { transform-box: fill-box; transform-origin: center; animation: mirrorForestPulse 11.1s ease-in-out infinite; }
     .beam-a { transform-box: fill-box; transform-origin: top center; animation: beamSwayA 23.7s ease-in-out infinite -6.4s; }
     .beam-b { transform-box: fill-box; transform-origin: top center; animation: beamSwayB 31.3s ease-in-out infinite -17.9s; }
-    .leaf-a { animation: leafDriftA 21.1s ease-in-out infinite; }
-    .leaf-b { animation: leafDriftB 24.7s ease-in-out infinite; }
-    .leaf-c { animation: leafDriftC 22.9s ease-in-out infinite; }
+    .leaf-a { transform-box: fill-box; transform-origin: center; animation: leafDriftA 21.1s ease-in-out infinite; }
+    .leaf-b { transform-box: fill-box; transform-origin: center; animation: leafDriftB 24.7s ease-in-out infinite; }
+    .leaf-c { transform-box: fill-box; transform-origin: center; animation: leafDriftC 22.9s ease-in-out infinite; }
     .mote-a { transform-box: fill-box; transform-origin: center; animation: moteFloatA 15.1s ease-in-out infinite; }
     .mote-b { transform-box: fill-box; transform-origin: center; animation: moteFloatB 17.9s ease-in-out infinite; }
     .mote-c { transform-box: fill-box; transform-origin: center; animation: moteFloatC 19.3s ease-in-out infinite; }
@@ -224,6 +225,7 @@
       .mirror-forest-pulse { opacity: 0.72; transform: none; }
       .star-a, .star-b, .star-c { opacity: 0.88; }
       .mirror-pulse { opacity: 0.76; }
+      
       .mirror-ripple { opacity: 0.22; transform: scale(0.85); }
       .mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }
       .canopy-shimmer-a, .canopy-shimmer-b { opacity: 0.30; transform: none; }
@@ -335,7 +337,7 @@
         <circle cx="1178" cy="86" r="2.6" fill="#f0f7ff" class="star-b" style="animation-duration:7.5s;animation-delay:-5.2s"/>
       </g>
     </g>
-    <!-- 4b. Occasional Solitary Mirror Starlight Wisps & Upper Canopy Shimmer (Home only) -->
+    <!-- 4b. Occasional Solitary Mirror Starlight Wisps & Upper Canopy Shimmer -->
     <g id="mirror-starlight-wisps" opacity="0.86" style="mix-blend-mode:screen">
       <g class="mirror-wisp-a">
         <circle cx="834" cy="576" r="7.5" fill="url(#mirrorWispSilver)"/>
