@@ -330,6 +330,49 @@ def build_light_motes(is_dark: bool, is_home: bool) -> str:
     )
 
 
+def build_elven_fireflies(is_dark: bool, is_home: bool) -> str:
+    """Glowing elven fireflies dancing through the Mallorn grove with meandering drift and async blink pulses."""
+    # (x, y, r_core, r_halo, drift_cls, drift_dur, drift_delay, blink_cls, blink_dur, blink_delay, is_gold)
+    fireflies = [
+        (165, 365, 1.8, 12, "ff-drift-a", 17.3, -2.1, "ff-blink-a", 4.3, -0.7, True),
+        (248, 468, 2.0, 14, "ff-drift-b", 21.7, -8.4, "ff-blink-b", 5.9, -2.9, False),
+        (338, 322, 1.7, 11, "ff-drift-c", 25.1, -14.2, "ff-blink-c", 7.1, -4.5, True),
+        (424, 492, 2.1, 15, "ff-drift-a", 19.1, -5.6, "ff-blink-b", 5.3, -1.4, False),
+        (512, 396, 1.9, 13, "ff-drift-b", 23.3, -11.8, "ff-blink-a", 4.7, -3.2, True),
+        (606, 518, 2.0, 14, "ff-drift-c", 18.7, -3.9, "ff-blink-c", 6.7, -0.5, False),
+        (694, 442, 1.8, 12, "ff-drift-a", 22.9, -15.4, "ff-blink-b", 5.1, -2.3, True),
+        (768, 536, 2.2, 16, "ff-drift-b", 16.9, -7.2, "ff-blink-a", 4.1, -1.9, False),
+        (888, 502, 2.1, 15, "ff-drift-c", 20.3, -12.6, "ff-blink-c", 6.1, -4.1, True),
+        (952, 418, 1.9, 13, "ff-drift-a", 24.1, -4.8, "ff-blink-b", 5.7, -0.9, False),
+        (1038, 488, 2.0, 14, "ff-drift-b", 19.7, -9.5, "ff-blink-a", 4.9, -3.6, True),
+        (1118, 372, 1.8, 12, "ff-drift-c", 22.1, -16.1, "ff-blink-c", 6.3, -2.1, False),
+        (1188, 456, 2.0, 14, "ff-drift-a", 18.1, -6.3, "ff-blink-b", 5.5, -1.2, True),
+        (292, 548, 1.9, 13, "ff-drift-b", 23.9, -13.7, "ff-blink-a", 4.5, -2.8, True),
+    ]
+    out = []
+    for x, y, rc, rh, d_cls, d_dur, d_del, b_cls, b_dur, b_del, is_gold in fireflies:
+        use_gold = True if not is_dark else is_gold
+        halo_id = "fireflyGold" if use_gold else "fireflySilver"
+        core_col = "#fffbe0" if use_gold else "#eefaff"
+        out.append(
+            f'<g transform="translate({x},{y})">'
+            f'<g class="{d_cls}" style="animation-duration:{d_dur:.1f}s;animation-delay:{d_del:.1f}s">'
+            f'<circle cx="0" cy="0" r="{rh}" fill="url(#{halo_id})" class="{b_cls}" '
+            f'style="animation-duration:{b_dur:.1f}s;animation-delay:{b_del:.1f}s"/>'
+            f'<circle cx="0" cy="0" r="{rc:.1f}" fill="{core_col}" class="{b_cls}" '
+            f'style="animation-duration:{b_dur:.1f}s;animation-delay:{b_del:.1f}s"/>'
+            f'</g></g>'
+        )
+    ff_op = ("0.95" if is_home else "0.86") if is_dark else ("0.68" if is_home else "0.62")
+    calm_attr = "" if is_home else ' class="calm-hide"'
+    inner = "\n      ".join(out)
+    return (
+        f'<g id="elven-fireflies"{calm_attr} opacity="{ff_op}" style="mix-blend-mode:screen">\n'
+        f'      {inner}\n'
+        f'    </g>'
+    )
+
+
 def build_mirror_forest_glow(is_dark: bool, is_home: bool) -> str:
     """Luminous upward silver-blue / starlight illumination from the Mirror of Galadriel into the surrounding mallorn forest."""
     glow_op = ("0.85" if is_home else "0.62") if is_dark else ("0.42" if is_home else "0.52")
@@ -607,6 +650,18 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="0%" stop-color="{"#dceeff" if is_dark else "#fff6cc"}" stop-opacity="{"0.26" if is_dark else "0.28"}"/>
       <stop offset="48%" stop-color="{"#9ec8f2" if is_dark else "#f5d67a"}" stop-opacity="{"0.10" if is_dark else "0.11"}"/>
       <stop offset="100%" stop-color="{"#4d7eb8" if is_dark else "#d9a93b"}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fireflyGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.96"/>
+      <stop offset="32%" stop-color="#f7d66d" stop-opacity="0.54"/>
+      <stop offset="68%" stop-color="#d49b2a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#a86d10" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fireflySilver" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f2fbff" stop-opacity="0.96"/>
+      <stop offset="32%" stop-color="#9ad8ff" stop-opacity="0.54"/>
+      <stop offset="68%" stop-color="#4e94d4" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#285c94" stop-opacity="0"/>
     </radialGradient>"""
     wisp_css = """    @keyframes mirrorRipple {
       0% { transform: scale(0.45); opacity: 0; }
@@ -638,16 +693,60 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       38% { opacity: 0.78; transform: scale(1.04); }
       72% { opacity: 0.14; transform: scale(0.95); }
     }
+    @keyframes ffDriftA {
+      0%, 100% { transform: translate(0px, 0px); }
+      25% { transform: translate(22px, -16px); }
+      52% { transform: translate(8px, -30px); }
+      78% { transform: translate(-18px, -12px); }
+    }
+    @keyframes ffDriftB {
+      0%, 100% { transform: translate(0px, 0px); }
+      28% { transform: translate(-24px, -14px); }
+      56% { transform: translate(-6px, -28px); }
+      82% { transform: translate(20px, -10px); }
+    }
+    @keyframes ffDriftC {
+      0%, 100% { transform: translate(0px, 0px); }
+      24% { transform: translate(16px, 12px); }
+      50% { transform: translate(28px, -14px); }
+      76% { transform: translate(-12px, -22px); }
+    }
+    @keyframes ffBlinkA {
+      0%, 100% { opacity: 0.12; transform: scale(0.68); }
+      28% { opacity: 0.98; transform: scale(1.16); }
+      52% { opacity: 0.22; transform: scale(0.76); }
+      76% { opacity: 0.86; transform: scale(1.06); }
+    }
+    @keyframes ffBlinkB {
+      0%, 100% { opacity: 0.16; transform: scale(0.72); }
+      36% { opacity: 0.96; transform: scale(1.14); }
+      68% { opacity: 0.10; transform: scale(0.65); }
+    }
+    @keyframes ffBlinkC {
+      0%, 100% { opacity: 0.10; transform: scale(0.66); }
+      22% { opacity: 0.88; transform: scale(1.08); }
+      44% { opacity: 0.14; transform: scale(0.70); }
+      72% { opacity: 1.00; transform: scale(1.18); }
+    }
     .mirror-ripple { transform-box: fill-box; transform-origin: center; animation: mirrorRipple 8.9s ease-out infinite; }
     .mirror-wisp-a { transform-box: fill-box; transform-origin: center; animation: mirrorWispA 19.7s ease-in-out infinite -5.1s; }
     .mirror-wisp-b { transform-box: fill-box; transform-origin: center; animation: mirrorWispB 29.3s ease-in-out infinite -16.7s; }
     .canopy-shimmer-a { transform-box: fill-box; transform-origin: center; animation: canopyShimmerA 29.3s ease-in-out infinite; }
-    .canopy-shimmer-b { transform-box: fill-box; transform-origin: center; animation: canopyShimmerB 41.7s ease-in-out infinite; }"""
+    .canopy-shimmer-b { transform-box: fill-box; transform-origin: center; animation: canopyShimmerB 41.7s ease-in-out infinite; }
+    .ff-drift-a { animation: ffDriftA 17.3s ease-in-out infinite; }
+    .ff-drift-b { animation: ffDriftB 21.7s ease-in-out infinite; }
+    .ff-drift-c { animation: ffDriftC 25.1s ease-in-out infinite; }
+    .ff-blink-a { transform-box: fill-box; transform-origin: center; animation: ffBlinkA 4.3s ease-in-out infinite; }
+    .ff-blink-b { transform-box: fill-box; transform-origin: center; animation: ffBlinkB 5.9s ease-in-out infinite; }
+    .ff-blink-c { transform-box: fill-box; transform-origin: center; animation: ffBlinkC 7.1s ease-in-out infinite; }"""
     wisp_reduced = (
         ".mirror-ripple { opacity: 0.22; transform: scale(0.85); }\n"
         "      .mirror-wisp-a, .mirror-wisp-b { opacity: 0; display: none; }\n"
-        "      .canopy-shimmer-a, .canopy-shimmer-b { opacity: 0.30; transform: none; }"
+        "      .canopy-shimmer-a, .canopy-shimmer-b { opacity: 0.30; transform: none; }\n"
+        "      .ff-drift-a, .ff-drift-b, .ff-drift-c { transform: none; }\n"
+        "      .ff-blink-a, .ff-blink-b, .ff-blink-c { opacity: 0.58; transform: none; }"
     )
+    fireflies_xml = build_elven_fireflies(is_dark, is_home)
     wisp_fx = (
         f"\n    <!-- 4b. Occasional Solitary Mirror Starlight Wisps & Upper Canopy Shimmer -->\n"
         f"    {build_mirror_wisps(is_dark, is_home)}\n"
@@ -762,6 +861,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     <g id="light-motes" opacity="{motes_op}" style="mix-blend-mode:screen" filter="url(#blurTight)">
       {motes_xml}
     </g>
+
+    <!-- 5b. Glowing Elven Fireflies Dancing Through the Mallorn Grove -->
+    {fireflies_xml}
 
     <!-- 6. Falling Golden Mallorn Leaves -->
     <g id="mallorn-leaves">
