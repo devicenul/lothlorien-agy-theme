@@ -8,19 +8,19 @@
     "primary": "#7c580e",
     "primaryForeground": "#faf7f0",
     "codeForeground": "#664508",
-    "sidebar": "#e6e0d3",
-    "card": "#eae4d8",
+    "sidebar": "#dad2c1",
+    "card": "#faf8f2",
     "homeGlow": "#c7a23c26",
-    "border": "#383b2c24",
-    "cardBorder": "#383b2c2e",
+    "border": "#383b2c3d",
+    "cardBorder": "#383b2c4d",
     "link": "#175478",
     "success": "#28603f",
     "warning": "#825105",
     "error": "#a12f27",
-    "sidebarStrong": "#dcd5c5",
-    "cardStrong": "#e1dacb",
-    "borderStrong": "#2b2f214a",
-    "cardBorderStrong": "#2b2f2159"
+    "sidebarStrong": "#cdc3af",
+    "cardStrong": "#f2ede2",
+    "borderStrong": "#2b2f2161",
+    "cardBorderStrong": "#2b2f2173"
   },
   "syntax": {
     "comment": "#5a5f50",
@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/lothlorien-light-chat.svg",
       "rendering": "auto",
-      "opacity": 0.34
+      "opacity": 0.4
     }
   }
 }
